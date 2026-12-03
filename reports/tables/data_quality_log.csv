@@ -1,0 +1,15 @@
+source,rule,rows_affected,action
+orders,rows read,180519,raw
+orders,trim category_name,1475,leading/trailing spaces removed
+orders,trim customer_street,1829,leading/trailing spaces removed
+orders,trim department_name,362,leading/trailing spaces removed
+orders,trim order_region,17925,leading/trailing spaces removed
+orders,trim product_name,1774,leading/trailing spaces removed
+orders,PII columns,5,"dropped: customer_email, customer_password, customer_fname, customer_lname, customer_street"
+orders,exact duplicate lines,0,dropped
+orders,excluded order statuses,7754,"flagged (CANCELED, SUSPECTED_FRAUD); excluded from delivery KPIs, kept for fraud/cancellation KPIs"
+orders,derived is_late vs vendor late_delivery_risk (non-excluded lines),0,mismatches (0 = vendor flag reproduced from shipping days)
+web_logs,rows read,469977,raw
+web_logs,trim department_name,469977,leading/trailing spaces removed
+web_logs,exact duplicate hits,3249,dropped
+web_logs,product not in order product master,36808,4 distinct names kept as unmatched

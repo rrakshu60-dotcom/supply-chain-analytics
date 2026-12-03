@@ -1,0 +1,8 @@
+check,failing
+order_items rows = cleaned order lines,0.0
+order_id unique in orders,0.0
+order-level attributes constant within an order,0.0
+every item has an order,0.0
+every item has a product,0.0
+every order has a customer,0.0
+sales reconcile (items vs flat file),0.0

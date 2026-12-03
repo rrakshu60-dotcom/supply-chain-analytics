@@ -1,0 +1,99 @@
+{
+  "source": {
+    "kaggle_dataset": "shashwatwork/dataco-smart-supply-chain-for-big-data-analysis",
+    "kaggle_files": [
+      "DataCoSupplyChainDataset.csv",
+      "tokenized_access_logs.csv",
+      "DescriptionDataCoSupplyChain.csv"
+    ],
+    "raw_dir": "data/raw",
+    "files": {
+      "orders": {
+        "file": "DataCoSupplyChainDataset.csv",
+        "encoding": "latin-1"
+      },
+      "web_logs": {
+        "file": "tokenized_access_logs.csv",
+        "encoding": "utf-8"
+      },
+      "dictionary": {
+        "file": "DescriptionDataCoSupplyChain.csv",
+        "encoding": "latin-1"
+      }
+    }
+  },
+  "date_formats": {
+    "order_date": [
+      "%m/%d/%Y %H:%M",
+      "%Y-%m-%d %H:%M:%S",
+      "%Y-%m-%d"
+    ],
+    "shipping_date": [
+      "%m/%d/%Y %H:%M",
+      "%Y-%m-%d %H:%M:%S",
+      "%Y-%m-%d"
+    ],
+    "log_timestamp": [
+      "%m/%d/%Y %H:%M",
+      "%Y-%m-%d %H:%M:%S"
+    ]
+  },
+  "keys": {
+    "order_line": "order_item_id",
+    "order": "order_id",
+    "customer": "customer_id",
+    "product": "product_id"
+  },
+  "drop_columns_pii": [
+    "customer_email",
+    "customer_password",
+    "customer_fname",
+    "customer_lname",
+    "customer_street"
+  ],
+  "excluded_order_statuses": [
+    "CANCELED",
+    "SUSPECTED_FRAUD"
+  ],
+  "analysis": {
+    "segment_dimensions": [
+      "shipping_mode",
+      "market",
+      "order_region",
+      "customer_segment",
+      "category_name",
+      "department_name"
+    ],
+    "min_group_size": 300,
+    "alpha": 0.05,
+    "bootstrap_iterations": 2000,
+    "random_seed": 42,
+    "model_features_categorical": [
+      "shipping_mode",
+      "market",
+      "order_region",
+      "customer_segment",
+      "category_name",
+      "payment_type"
+    ],
+    "model_features_numeric": [
+      "scheduled_days",
+      "order_item_quantity",
+      "order_item_discount_rate",
+      "order_item_product_price",
+      "order_weekday",
+      "order_hour"
+    ],
+    "model_target": "is_late",
+    "model_test_fraction_by_time": 0.2,
+    "regime_change_metric": "avg_order_value",
+    "regime_change_min_shift_pct": 25
+  },
+  "excel": {
+    "top_n_products": 25,
+    "pivot_rows": "market",
+    "pivot_columns": "shipping_mode"
+  },
+  "fraud_order_status": "SUSPECTED_FRAUD",
+  "cancelled_order_status": "CANCELED"
+}

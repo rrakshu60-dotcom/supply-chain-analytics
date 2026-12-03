@@ -1,0 +1,17 @@
+kpi,value
+order_lines,180519
+orders,65752
+customers,20652
+products,118
+revenue,36784735.01337984
+profit,3966902.974050357
+profit_margin,0.1078410099354382
+avg_order_value,559.4466330055335
+items_per_order,2.745452609806546
+avg_discount_rate,0.10166819055202499
+loss_making_line_share,0.18714927514555255
+on_time_rate,0.4271003964923451
+avg_days_late,0.5654964836627789
+excluded_order_share,0.04342073244920307
+first_order,2015-01-01 00:00:00
+last_order,2018-01-31 23:38:00

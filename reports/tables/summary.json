@@ -1,0 +1,44 @@
+{
+  "kpis": {
+    "order_lines": 180519,
+    "orders": 65752,
+    "customers": 20652,
+    "products": 118,
+    "revenue": 36784735.01337984,
+    "profit": 3966902.974050357,
+    "profit_margin": 0.1078410099354382,
+    "avg_order_value": 559.4466330055335,
+    "items_per_order": 2.745452609806546,
+    "avg_discount_rate": 0.10166819055202499,
+    "loss_making_line_share": 0.18714927514555255,
+    "on_time_rate": 0.4271003964923451,
+    "avg_days_late": 0.5654964836627789,
+    "excluded_order_share": 0.04342073244920307,
+    "first_order": "2015-01-01 00:00:00",
+    "last_order": "2018-01-31 23:38:00"
+  },
+  "regime": {
+    "break_at": "2017-11-01 00:00:00",
+    "mean_before": 594.7085819117574,
+    "mean_after": 232.84388164991014,
+    "shift_pct": -60.84739841799367,
+    "months_after": 3,
+    "material": true
+  },
+  "web": {
+    "window_start": "2017-09-01",
+    "window_end": "2018-01-31",
+    "products_with_views": 72,
+    "products_viewed_never_sold": 36,
+    "products_sold_never_viewed": 35,
+    "spearman_views_units": 0.4746436322292443,
+    "p_value": 0.0034458521316372112
+  },
+  "model": {
+    "best_model": "gradient boosting",
+    "train_rows": 138211,
+    "test_rows": 34554,
+    "cutoff": "2017-04-22",
+    "test_late_rate": 0.5728714475892805
+  }
+}

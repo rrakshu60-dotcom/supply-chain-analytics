@@ -1,0 +1,4 @@
+kpi,target,direction
+on_time_rate,0.85,higher
+avg_days_late,0.5,lower
+profit_margin,0.12,higher

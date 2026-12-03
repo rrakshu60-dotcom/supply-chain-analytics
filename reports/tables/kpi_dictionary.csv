@@ -1,0 +1,11 @@
+kpi,definition,better
+on_time_rate,Order lines delivered within scheduled days ÷ lines (excl. excluded statuses),higher
+avg_days_late,"Mean(actual − scheduled shipping days), excl. excluded statuses",lower
+revenue,Σ sales,higher
+profit,Σ order item profit,higher
+profit_margin,profit ÷ revenue,higher
+avg_order_value,revenue ÷ distinct orders,higher
+items_per_order,order lines ÷ distinct orders,—
+avg_discount_rate,mean discount rate per line,lower
+loss_making_line_share,share of lines with negative profit,lower
+excluded_order_share,distinct orders cancelled/suspected fraud ÷ orders,lower

@@ -1,0 +1,5 @@
+payment_type,orders,fraud_flag_rate,cancel_rate
+TRANSFER,18077,0.0823,0.0756
+PAYMENT,15086,0.0,0.0
+DEBIT,25340,0.0,0.0
+CASH,7249,0.0,0.0

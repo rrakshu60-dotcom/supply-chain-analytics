@@ -1,0 +1,48 @@
+source,logical_name,source_column,required,dtype
+orders,payment_type,Type,false,text
+orders,actual_days,Days for shipping (real),true,number
+orders,scheduled_days,Days for shipment (scheduled),true,number
+orders,profit_per_order,Benefit per order,false,number
+orders,delivery_status,Delivery Status,true,text
+orders,late_delivery_risk,Late_delivery_risk,false,number
+orders,category_id,Category Id,false,text
+orders,category_name,Category Name,true,text
+orders,customer_city,Customer City,false,text
+orders,customer_country,Customer Country,false,text
+orders,customer_email,Customer Email,false,text
+orders,customer_fname,Customer Fname,false,text
+orders,customer_id,Customer Id,true,text
+orders,customer_lname,Customer Lname,false,text
+orders,customer_password,Customer Password,false,text
+orders,customer_segment,Customer Segment,true,text
+orders,customer_state,Customer State,false,text
+orders,customer_street,Customer Street,false,text
+orders,department_name,Department Name,false,text
+orders,market,Market,true,text
+orders,order_city,Order City,false,text
+orders,order_country,Order Country,false,text
+orders,order_date,order date (DateOrders),true,date
+orders,order_id,Order Id,true,text
+orders,order_item_discount,Order Item Discount,false,number
+orders,order_item_discount_rate,Order Item Discount Rate,false,number
+orders,order_item_id,Order Item Id,true,text
+orders,order_item_product_price,Order Item Product Price,false,number
+orders,order_item_profit_ratio,Order Item Profit Ratio,false,number
+orders,order_item_quantity,Order Item Quantity,true,number
+orders,sales,Sales,true,number
+orders,order_item_total,Order Item Total,false,number
+orders,order_profit,Order Profit Per Order,true,number
+orders,order_region,Order Region,true,text
+orders,order_state,Order State,false,text
+orders,order_status,Order Status,true,text
+orders,product_id,Product Card Id,true,text
+orders,product_name,Product Name,true,text
+orders,product_price,Product Price,false,number
+orders,shipping_date,shipping date (DateOrders),false,date
+orders,shipping_mode,Shipping Mode,true,text
+web_logs,product_name,Product,true,text
+web_logs,category_name,Category,false,text
+web_logs,log_timestamp,Date,true,date
+web_logs,department_name,Department,false,text
+web_logs,ip_token,ip,false,text
+web_logs,url,url,false,text
