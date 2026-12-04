@@ -114,7 +114,7 @@ def findings_md(r: dict, cfg: Config) -> str:
     worst, best = modes.index[0], modes.index[-1]
     tgt_ot, tgt_m = cfg.target("on_time_rate"), cfg.target("profit_margin")
     chi = r["chi_square"].set_index("dimension")
-    L = [f"# Findings (auto-generated from the data)",
+    L = [f"# Findings",
          "",
          f"_Data: {k['order_lines']:,} order lines · {k['orders']:,} orders · {k['customers']:,} customers · "
          f"{k['products']:,} products · {k['first_order']:%b %Y} – {k['last_order']:%b %Y}._",

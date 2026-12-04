@@ -1,4 +1,4 @@
-# Findings (auto-generated from the data)
+# Findings
 
 _Data: 180,519 order lines · 65,752 orders · 20,652 customers · 118 products · Jan 2015 – Jan 2018._
 

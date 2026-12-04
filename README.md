@@ -1,100 +1,77 @@
-# Supply-Chain Performance Analytics — SQL · Python · Statistics · Excel
+# Supply-Chain Performance Analytics
 
-End-to-end analysis of **180,519 real order lines** (65,752 orders, 2015–2018) from the Kaggle dataset
-[DataCo Smart Supply Chain](https://www.kaggle.com/datasets/shashwatwork/dataco-smart-supply-chain-for-big-data-analysis),
-joined with **469,977 web-server log hits**. The pipeline collects data from several sources, cleans it, builds a relational
-SQLite model, computes KPIs, runs statistical tests, fits a late-delivery model and produces a formula-driven Excel workbook.
+An analysis of late deliveries, profit and fraud in 180,519 order lines, using SQL, Python statistics and an Excel KPI workbook.
 
-**Nothing dataset-specific is hard-coded.** Column names, date formats, status codes, segment dimensions, thresholds,
-model features and KPI targets all live in `config/`. Tests prove that renamed columns, a new date format or different
-status codes need only a config change.
+![Promised vs actual shipping days](reports/figures/01_promise_vs_actual.png)
 
-![Promise vs actual](reports/figures/01_promise_vs_actual.png)
+| | |
+|---|---|
+| ![Late rate by market and mode](reports/figures/03_late_heatmap.png) | ![Structural break in order value](reports/figures/02_regime_change.png) |
+
+## Business question
+
+Why are most orders delivered late, and where is money made and lost?
+
+## Data
+
+[DataCo Smart Supply Chain](https://www.kaggle.com/datasets/shashwatwork/dataco-smart-supply-chain-for-big-data-analysis) on Kaggle: 180,519 order lines (65,752 orders, January 2015 to January 2018), plus 469,977 web-server log hits from the same dataset. See the Kaggle page for the dataset licence.
 
 ## Key findings
-_All numbers below come from the generated report [`reports/findings.md`](reports/findings.md), where every sentence is computed from the data._
 
-| # | Finding | Evidence |
-|---|---|---|
-| 1 | **Late deliveries come from unrealistic promises, not from geography.** First Class promises 1 day and takes 2, so it is on time **0%** of the time. Second Class is on time 20%; Standard Class 60%. | χ² test, shipping mode vs late: Cramér's V = 0.48. The strongest other dimension (region) reaches only V = 0.02. 95% bootstrap CIs are in the report. |
-| 2 | The overall on-time rate is **42.7%** against an 85% target. Re-basing each mode's published lead time to its observed actual would remove most of the "late" volume at no logistics cost. | Promise-vs-actual gap per mode ranges from 0 to +2 days |
-| 3 | **What is sold drives profit, not where or to whom.** | Kruskal-Wallis on line profit: category ε² = 0.113 (medium); market and customer segment ε² ≈ 0 |
-| 4 | 18.7% of order lines lose money. The margin of 10.8% misses the 12% target. Discount level is only weakly related to profit. | Spearman ρ = −0.05 |
-| 5 | **Every fraud-flagged order is a bank TRANSFER** (8.2% of transfer orders; 0% for any other payment type). A review queue on transfers covers 100% of flagged orders. | SQL query 09 + pandas cross-check |
-| 6 | **A structural break in the data:** average order value drops 61% from Nov 2017 while order counts keep rising. This points to a catalogue or system change, not a business collapse. It is detected automatically and annotated, so trends are not misread. | Change-point detection, materiality threshold set in config |
-| 7 | A late-delivery model that uses only information available at order time reaches **ROC-AUC 0.78** on a time-based hold-out. Logistic regression reaches 0.75; the baseline is 0.50. Shipping mode dominates the permutation importance. | No leakage: actual days and delivery status are excluded (and tested) |
-| 8 | Page views and units sold are moderately correlated (ρ = 0.47). However, 36 viewed products never sold and 35 sold products were never viewed: a tracking mismatch to fix before views are used as a demand signal. | Join of web logs and orders over their overlapping window |
+All numbers come from [`reports/findings.md`](reports/findings.md), which the pipeline writes from the data.
 
-Only 8 of the 118 products make up 80% of revenue (SQL query 06, a Pareto analysis using window functions).
+1. Late deliveries come from unrealistic promises, not geography. First Class promises 1 day and takes 2, so it is never on time. Second Class is on time 20.2% of the time and Standard Class 60.2%. Shipping mode and lateness are strongly linked (Cramér's V = 0.48); the next strongest dimension, region, reaches only 0.021.
+2. The overall on-time rate is 42.7% against an 85% target. Setting each mode's promised lead time to its observed time would remove most of the late volume without changing logistics.
+3. What is sold drives profit, not where or to whom. Product category has a medium effect on line profit (Kruskal-Wallis ε² = 0.113); market and customer segment have none.
+4. 18.7% of order lines lose money, and the margin of 10.8% misses the 12% target. Discount level is only weakly related to profit (Spearman ρ = -0.054).
+5. Every fraud-flagged order was paid by bank transfer: 8.2% of transfer orders, against 0% for every other payment type.
+6. Average order value drops 61% from November 2017 while order counts keep rising. This points to a catalogue or system change in the data, so the pipeline detects the break and marks it on trend charts.
+7. A model that uses only what is known at order time predicts late deliveries with ROC-AUC 0.777 on the most recent orders (logistic regression 0.748, baseline 0.500). Shipping mode is the most important feature.
+8. Page views and units sold are moderately correlated (ρ = 0.47), but 36 viewed products never sold and 35 sold products were never viewed. The tracking needs fixing before views are used as a demand signal.
 
-## What's inside
+## How it was built
 
-```
-config/                 settings.json · column_map.csv (source→logical names, required, types) · kpi_targets.csv
-src/
-  ingest.py             EXTRACT: read any configured source, map/validate columns (SchemaError on missing required)
-  clean.py              TRANSFORM: trim, typing, multi-format date parsing, PII removal, dedupe, derived fields — every rule logged
-  model.py              LOAD: normalise into customers / products / orders / order_items / web_hits (SQLite) + integrity checks
-  metrics.py            KPI dictionary + KPI / segment / monthly calculations
-  stats_tests.py        chi-square + Cramér's V, Kruskal-Wallis + ANOVA + ε², Spearman/Pearson, bootstrap CI, two-proportion z-test
-  drivers.py            leakage-free late-delivery model, time-based split, permutation importance
-  regime.py             change-point (structural break) detection
-  web.py                web-traffic vs sales join on the overlapping window
-  sql_runner.py         runs sql/analysis_queries.sql (placeholders filled from settings.json)
-  excel_report.py       formula-driven Excel workbook
-  figures.py            report figures (validated colour-blind-safe palette)
-  pipeline.py           orchestration + auto-generated findings narrative
-sql/analysis_queries.sql   10 queries: CTEs, LAG, moving averages, DENSE_RANK partitions, Pareto, cohort retention
-notebooks/              executed walkthrough notebook (generated by build_notebook.py)
-reports/                findings.md · supply_chain_kpis.xlsx · figures/ · tables/ · sql/
-docs/data_dictionary.md column mapping + vendor descriptions + derived-field rules
-tests/                  12 pytest tests on a committed real sample (data/sample)
-```
+1. **Ingest.** `src/ingest.py` reads the order file and the web logs, maps the source columns to logical names from `config/column_map.csv`, and stops with a clear error if a required column is missing.
+2. **Clean.** `src/clean.py` trims text, parses dates in several formats, drops personal data columns and duplicates, and logs every rule with the number of rows it changed.
+3. **Model.** `src/model.py` loads customers, products, orders, order items and web hits into SQLite and runs integrity checks.
+4. **SQL.** [`sql/analysis_queries.sql`](sql/analysis_queries.sql) has 10 queries using CTEs, `LAG`, moving averages, `DENSE_RANK` partitions, a Pareto running total and cohort retention.
+5. **Statistics.** `src/stats_tests.py` runs chi-square with Cramér's V, Kruskal-Wallis and ANOVA with ε², Spearman correlation and bootstrap confidence intervals.
+6. **Prediction.** `src/drivers.py` trains logistic regression and gradient boosting on a time-based split, with no post-order fields, and reports permutation importance.
+7. **Excel.** `src/excel_report.py` writes [`reports/supply_chain_kpis.xlsx`](reports/supply_chain_kpis.xlsx). Market and shipping-mode drop-downs drive every KPI through `SUMIFS`; targets come from `INDEX/MATCH`; products are ranked with `RANK.EQ`; gaps use conditional formatting. Recalculating in LibreOffice gives the same totals as pandas.
 
-### Excel workbook (`reports/supply_chain_kpis.xlsx`)
-- **Dashboard:** Market and Shipping-mode drop-downs (data validation) drive every KPI through live `SUMIFS` formulas.
-- Targets are looked up with `INDEX/MATCH` from the Targets sheet. Gaps get conditional formatting (green/red).
-- A market × mode late-rate matrix built from formulas, with a colour scale.
-- Monthly revenue and AOV blocks with native Excel line charts.
-- **Products:** `RANK.EQ` with tie-breaking, a top-N table via `INDEX/MATCH`, cumulative share and a bar chart.
-- **Fact** (structured table), **Statistics**, **DataQuality** and **Targets** sheets.
-- Verified by recalculating in LibreOffice: the unfiltered totals and the filtered Europe × Standard Class values match pandas exactly.
+Column names, date formats, status codes, thresholds, model features and KPI targets are all in `config/`. The tests check that renamed columns, a new date format or different status codes need only a config change.
 
-### SQL highlights (`sql/analysis_queries.sql`)
-Promise vs actual by mode · market × mode late matrix · month-over-month change with `LAG` plus a 3-month moving average ·
-top 3 products per category with `DENSE_RANK() OVER (PARTITION BY …)` · Pareto 80% with a running `SUM() OVER` ·
-quarterly customer cohort repeat rate · loss share by discount band · fraud and cancellation rate by payment type ·
-web views vs orders.
-
-## Run it
+## How to run
 
 ```bash
 pip install -r requirements.txt
-# 1) get the data (Kaggle API token in KAGGLE_API_TOKEN, or KAGGLE_USERNAME/KAGGLE_KEY, or ~/.kaggle/kaggle.json)
-python run_pipeline.py --download          # downloads to data/raw/ then runs everything
-# or place the CSVs in data/raw/ yourself and run
-python run_pipeline.py
-python -m pytest                            # 12 tests on data/sample (no download needed)
-python notebooks/build_notebook.py          # re-execute the notebook
+python run_pipeline.py --download          # download from Kaggle into data/raw/ and run everything
+python run_pipeline.py                     # or run on CSVs already in data/raw/
+python -m pytest                           # 12 tests on the committed sample, no download needed
+python notebooks/build_notebook.py         # re-run the notebook
 ```
 
-### Using a different dataset
-1. Point `config/settings.json → source` to your files and encodings.
-2. Map your column headers to the logical names in `config/column_map.csv`; only the `required=true` ones must exist.
-3. Add your date formats to `date_formats`. A clear error tells you if fewer than 99% of a required date column parse.
-4. Set your status codes (`excluded_order_statuses`, `fraud_order_status`), segment dimensions, model features and targets.
+Kaggle credentials go in `~/.kaggle/kaggle.json` or the `KAGGLE_USERNAME` and `KAGGLE_KEY` environment variables.
 
-## Skills demonstrated
+To use a different dataset, point `config/settings.json` at your files, map your headers in `config/column_map.csv`, and set your date formats, status codes and targets.
 
-| Skill (HAL JD) | Where |
-|---|---|
-| SQL | `sql/analysis_queries.sql`: CTEs, window functions, cohorts, Pareto; relational model in `src/model.py` |
-| Python, data wrangling | `src/ingest.py`, `src/clean.py`: multi-source, schema validation, logged cleaning rules, PII removal |
-| Statistics | `src/stats_tests.py`: hypothesis tests with effect sizes, bootstrap CIs |
-| KPI analysis | `src/metrics.py` KPI dictionary, targets from config, Excel KPI dashboard |
-| Advanced Excel | SUMIFS, INDEX/MATCH, RANK.EQ, data-validation drop-downs, conditional formatting, structured tables, native charts |
-| Data from multiple sources | orders + web logs + vendor data dictionary, joined and reconciled |
-| Predictive analytics | leakage-free model, time-based validation, permutation importance |
-| Data visualisation and reporting | `reports/figures/`, auto-generated `findings.md`, executed notebook |
+## Repository layout
 
-Dataset licence: see the Kaggle dataset page. Code: MIT.
+```
+config/      settings, column map, KPI targets
+src/         ingest, clean, model, metrics, stats_tests, drivers, regime, web, sql_runner, excel_report, figures, pipeline
+sql/         analysis queries
+notebooks/   walkthrough notebook
+reports/     findings.md, Excel workbook, figures, tables, SQL results
+docs/        data dictionary
+data/        raw download and the test sample
+tests/       pytest tests
+```
+
+## Skills
+
+SQL, Python (pandas, scikit-learn, SciPy), hypothesis testing, KPI analysis, Excel (SUMIFS, INDEX/MATCH, data validation, conditional formatting), data cleaning, predictive modelling.
+
+## Licence
+
+Code: MIT. See [LICENSE](LICENSE).
